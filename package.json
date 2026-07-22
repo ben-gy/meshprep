@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file.",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

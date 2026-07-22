@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Ben Richardson — https://benrichardson.dev
+// Additional terms under AGPL-3.0 section 7(b) apply; see ADDITIONAL-TERMS.md.
 /**
  * DOM plumbing: modals, the event drawer, number formatting and the report
  * rendering. Kept apart from `main.ts` so the orchestration there stays legible.

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Ben Richardson — https://benrichardson.dev
+// Additional terms under AGPL-3.0 section 7(b) apply; see ADDITIONAL-TERMS.md.
 /**
  * Click-to-define terms. The report is unavoidably jargon-heavy — "non-manifold"
  * is the correct word and there is no shorter one — so every term the UI uses is
