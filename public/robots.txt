@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://meshprep.benrichardson.dev/sitemap.xml

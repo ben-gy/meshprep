@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' data: blob: https://cloudflareinsights.com https://feedback.benrichardson.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    />
+    <meta
+      name="description"
+      content="Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta property="og:title" content="Meshprep" />
+    <meta
+      property="og:description"
+      content="Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://meshprep.benrichardson.dev/" />
+    <meta property="og:image" content="https://meshprep.benrichardson.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Meshprep" />
+    <meta
+      name="twitter:description"
+      content="Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file."
+    />
+    <meta name="twitter:image" content="https://meshprep.benrichardson.dev/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Meshprep — check an STL before you print it</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Meshprep",
+        "description": "Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file.",
+        "url": "https://meshprep.benrichardson.dev/",
+        "image": "https://meshprep.benrichardson.dev/og.png",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web browser",
+        "browserRequirements": "Requires JavaScript and WebGL2",
+        "author": { "@type": "Person", "name": "Ben Richardson", "url": "https://benrichardson.dev" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "ba2bab2193ba42c1bea3d6714fcd0e28"}'
+    ></script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2.6 21 7.5v9L12 21.4 3 16.5v-9z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M3 7.5 12 12.4l9-4.9M12 12.4v9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-name">Meshprep</span>
+        </div>
+        <nav class="topnav" aria-label="Information">
+          <button type="button" class="navbtn" data-modal="how">How it works</button>
+          <button type="button" class="navbtn" data-modal="privacy">Privacy</button>
+          <button type="button" class="navbtn" data-modal="about">About</button>
+          <button type="button" class="navbtn navbtn-log" id="log-toggle" aria-expanded="false">
+            Log
+          </button>
+        </nav>
+      </header>
+
+      <main class="main-content">
+        <!-- ── Intake ─────────────────────────────────────────────── -->
+        <section class="intake" id="intake">
+          <h1 class="intake-title">Check a 3D model before you print it</h1>
+          <p class="intake-sub">
+            Dimensions, volume, material cost, and the two things that ruin a print —
+            <span class="glossary-link" data-term="watertight">holes</span> and
+            <span class="glossary-link" data-term="non-manifold">non-manifold edges</span> —
+            shown in red on the model itself.
+          </p>
+
+          <div
+            class="dropzone"
+            id="dropzone"
+            role="button"
+            tabindex="0"
+            aria-label="Choose a 3D model file, or drag one here"
+          >
+            <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4 7.6 12 12l8-4.4M12 12v8.8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <p class="dz-primary">Drop a model here</p>
+            <p class="dz-secondary">or click to choose a file</p>
+            <p class="dz-formats">STL · OBJ · PLY · 3MF — up to a few hundred MB</p>
+            <input
+              type="file"
+              id="file-input"
+              accept=".stl,.obj,.ply,.3mf,model/stl,model/obj,application/vnd.ms-pki.stl"
+              hidden
+            />
+          </div>
+
+          <button type="button" class="samplebtn" id="sample-btn">
+            No file handy? Load a sample with a hole in it
+          </button>
+
+          <p class="trustline">
+            <button type="button" class="trustbtn" data-modal="privacy">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="trust-ico">
+                <path
+                  d="M12 3 5 6v6c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="m9 12 2 2 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Runs entirely in your browser. Your model never leaves your device.
+            </button>
+          </p>
+        </section>
+
+        <!-- ── Workspace ──────────────────────────────────────────── -->
+        <section class="workspace" id="workspace" hidden>
+          <div class="viewport" id="viewport">
+            <canvas id="gl" aria-label="3D view of the loaded model"></canvas>
+            <div class="viewport-fallback" id="viewport-fallback" hidden></div>
+            <div class="vp-toolbar" role="toolbar" aria-label="View controls">
+              <button type="button" class="vpbtn" id="btn-wire" aria-pressed="false" title="Wireframe (W)">
+                Wireframe
+              </button>
+              <button type="button" class="vpbtn" id="btn-edges" aria-pressed="true" title="Highlight open edges (E)">
+                Open edges
+              </button>
+              <button type="button" class="vpbtn" id="btn-reset" title="Reset view (R)">Reset view</button>
+            </div>
+            <div class="vp-hint" id="vp-hint">drag to orbit · scroll to zoom · right-drag to pan</div>
+          </div>
+
+          <aside class="panel" id="panel" aria-label="Model report">
+            <div class="panel-file">
+              <div class="pf-name" id="pf-name">—</div>
+              <div class="pf-meta" id="pf-meta">—</div>
+              <button type="button" class="pf-change" id="btn-change">Load another</button>
+            </div>
+
+            <div class="verdict" id="verdict" data-state="pending">
+              <div class="verdict-mark" id="verdict-mark"></div>
+              <div class="verdict-text">
+                <div class="verdict-title" id="verdict-title">Analysing…</div>
+                <div class="verdict-sub" id="verdict-sub">Reading the file</div>
+              </div>
+            </div>
+
+            <div class="progress" id="progress">
+              <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+              <div class="progress-label" id="progress-label" aria-live="polite">Starting…</div>
+            </div>
+
+            <div class="report" id="report" hidden>
+              <h2 class="sec-title">Printability</h2>
+              <ul class="checks" id="checks"></ul>
+
+              <h2 class="sec-title">Size</h2>
+              <div class="kv" id="kv-size"></div>
+
+              <div class="unitrow">
+                <label class="field">
+                  <span class="field-label">File units</span>
+                  <select id="sel-unit">
+                    <option value="1">Millimetres</option>
+                    <option value="10">Centimetres</option>
+                    <option value="25.4">Inches</option>
+                    <option value="1000">Metres</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Scale ×</span>
+                  <input type="number" id="in-scale" value="1" min="0.001" step="0.1" />
+                </label>
+              </div>
+              <div class="unitrow">
+                <label class="field field-wide">
+                  <span class="field-label">Fit longest side to (mm)</span>
+                  <input type="number" id="in-fit" placeholder="e.g. 100" min="0.01" step="1" />
+                </label>
+                <button type="button" class="minibtn" id="btn-fit">Apply</button>
+              </div>
+
+              <h2 class="sec-title">Geometry</h2>
+              <div class="kv" id="kv-geo"></div>
+
+              <h2 class="sec-title">Material estimate</h2>
+              <div class="unitrow">
+                <label class="field">
+                  <span class="field-label">Material</span>
+                  <select id="sel-material"></select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Infill %</span>
+                  <input type="number" id="in-infill" value="20" min="0" max="100" step="5" />
+                </label>
+              </div>
+              <div class="kv" id="kv-cost"></div>
+              <p class="footnote">
+                A rough estimate from solid volume, wall allowance and infill — a slicer with your
+                exact profile is authoritative.
+              </p>
+
+              <h2 class="sec-title">Export</h2>
+              <div class="unitrow">
+                <label class="field field-wide">
+                  <span class="field-label">Format</span>
+                  <select id="sel-format">
+                    <option value="stl">STL (binary)</option>
+                    <option value="stla">STL (ASCII)</option>
+                    <option value="obj">OBJ</option>
+                    <option value="ply">PLY (ASCII)</option>
+                    <option value="3mf">3MF</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toggles">
+                <label class="check"><input type="checkbox" id="ck-center" /> Centre on origin</label>
+                <label class="check"><input type="checkbox" id="ck-drop" /> Drop onto the plate</label>
+                <label class="check"><input type="checkbox" id="ck-yup" /> Convert Y-up → Z-up</label>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-primary" id="btn-export">Export model</button>
+                <button type="button" class="btn" id="btn-copy">Copy report</button>
+                <button type="button" class="btn" id="btn-share" hidden>Share</button>
+              </div>
+              <p class="actionmsg" id="actionmsg" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="errorbox" id="errorbox" hidden>
+              <div class="err-title" id="err-title">Could not read that file</div>
+              <p class="err-body" id="err-body"></p>
+              <button type="button" class="btn" id="btn-retry">Try another file</button>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          Built by
+          <a href="https://benrichardson.dev/" target="_blank" rel="noopener">benrichardson.dev</a>
+          ·
+          <a href="https://lab.benrichardson.dev" target="_blank" rel="noopener"
+            >more tools &amp; sites</a
+          >
+        </div>
+      </footer>
+
+      <!-- ── Event drawer ───────────────────────────────────────── -->
+      <aside class="drawer" id="drawer" hidden aria-label="Event log">
+        <div class="drawer-topbar">
+          <span class="drawer-heading">Event log</span>
+          <button type="button" class="drawer-close" id="drawer-close" aria-label="Close event log">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M18 6 6 18M6 6l12 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
+      </aside>
+    </div>
+
+    <!-- ── Modal templates ──────────────────────────────────────── -->
+    <template id="tpl-how">
+      <h2>How Meshprep works</h2>
+      <ol class="steps">
+        <li>
+          <strong>Your file is read in the tab, not uploaded.</strong> The browser hands the bytes
+          straight to a Web Worker. There is no server to send it to — Meshprep is a static page.
+        </li>
+        <li>
+          <strong>The file is parsed into triangles.</strong> STL, OBJ, PLY and 3MF are decoded by
+          hand-written parsers so the whole job can run inside the worker and your interface never
+          freezes, even on a 300&nbsp;MB mesh.
+        </li>
+        <li>
+          <strong>Vertices are welded.</strong> Most formats store a "triangle soup" — the same
+          corner repeated for every triangle touching it. Corners within a hair's breadth of each
+          other are merged so the mesh's true connectivity can be seen.
+        </li>
+        <li>
+          <strong>Every edge is counted.</strong> In a solid, watertight mesh each edge is shared by
+          exactly two triangles. Edges used <em>once</em> are holes; edges used <em>three or more</em>
+          times are <span class="glossary-link" data-term="non-manifold">non-manifold</span>. Both
+          are drawn in red on the model so you can see where the problem is.
+        </li>
+        <li>
+          <strong>Volume comes from the geometry, not a guess.</strong> Each triangle forms a
+          tetrahedron with the origin; summing their signed volumes gives the enclosed volume. The
+          sign also reveals whether the surface normals point inward.
+        </li>
+        <li>
+          <strong>Export is re-encoded locally.</strong> Scale, centring and axis conversion are
+          applied to the vertices and written back out as STL, OBJ, PLY or 3MF in your browser.
+        </li>
+      </ol>
+    </template>
+
+    <template id="tpl-privacy">
+      <h2>Privacy &amp; threat model</h2>
+      <h3>Protected</h3>
+      <ul>
+        <li>Your model file never leaves your device. There is no upload endpoint and no backend.</li>
+        <li>Parsing, analysis and export all run locally, in a Web Worker in this tab.</li>
+        <li>
+          No filename, dimension, or any value derived from your geometry is transmitted anywhere.
+        </li>
+        <li>After the first visit the tool works with the network switched off.</li>
+        <li>No cookies. No fingerprinting. No third-party fonts. No advertising.</li>
+      </ul>
+      <h3>Not protected</h3>
+      <ul>
+        <li>
+          Loading this page is an ordinary web request: GitHub Pages serves it and therefore sees
+          your IP address and user agent, as it does for any website.
+        </li>
+        <li>
+          A file you export and then choose to send through the system share sheet goes wherever you
+          send it. That step is yours, not Meshprep's.
+        </li>
+        <li>
+          This is not DRM and not a licence checker. It does not know or care what a model's terms
+          are — it simply never copies your file anywhere.
+        </li>
+      </ul>
+      <h3>Trust surface</h3>
+      <ul>
+        <li>The static bundle served from GitHub Pages, and the TLS chain between you and it.</li>
+        <li>
+          A Cloudflare Web Analytics beacon records anonymous page views — no cookies, no
+          fingerprinting, no cross-site tracking; your files/data are never sent to it.
+        </li>
+        <li>
+          Feedback you choose to send (and an email address, only if you supply one) is sent to
+          feedback.benrichardson.dev. Nothing is sent unless you open the feedback form and press
+          Send; your files and data never are.
+        </li>
+        <li>
+          The source is public — you can read exactly what it does, or run it offline from your own
+          machine.
+        </li>
+      </ul>
+    </template>
+
+    <template id="tpl-about">
+      <h2>About Meshprep</h2>
+      <p>
+        Meshprep answers the questions you have about an STL <em>before</em> you spend four hours and
+        a spool of filament on it: how big is it really, how much material will it use, and is the
+        mesh actually solid?
+      </p>
+      <p>
+        It exists because the alternatives are installing a 400&nbsp;MB desktop package to ask one
+        question, or uploading the file to a website — which is a poor idea when the model is a paid
+        download, a client's part under NDA, or a product that hasn't shipped yet.
+      </p>
+      <p>
+        Built by <a href="https://benrichardson.dev/" target="_blank" rel="noopener">Ben Richardson</a>.
+        The rest of the catalogue lives at
+        <a href="https://lab.benrichardson.dev" target="_blank" rel="noopener">lab.benrichardson.dev</a>.
+      </p>
+      <p>
+        Source:
+        <a href="https://github.com/ben-gy/meshprep" target="_blank" rel="noopener"
+          >github.com/ben-gy/meshprep</a
+        > — MIT licensed.
+      </p>
+      <h3>Keyboard</h3>
+      <ul class="keys">
+        <li><kbd>W</kbd> wireframe</li>
+        <li><kbd>E</kbd> open-edge highlight</li>
+        <li><kbd>R</kbd> reset the view</li>
+        <li><kbd>Esc</kbd> close a dialog or the log</li>
+      </ul>
+    </template>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
