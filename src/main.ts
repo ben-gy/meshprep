@@ -11,7 +11,6 @@
 import './styles/main.css';
 import { Viewer } from './viewer';
 import { emit, eventsAsText } from './eventlog';
-import { mountFeedback } from './feedback';
 import { MATERIALS, estimateMaterial, findMaterial } from './estimate';
 import { SAMPLE_FILENAME, buildSampleStl } from './sample';
 import {
@@ -62,7 +61,6 @@ function boot(): void {
   initModals();
   initGlossary();
   const drawer = initDrawer();
-  mountFeedback({ build: 'meshprep-1.0.0' });
 
   emit('system', 'ok', 'Meshprep ready — everything runs locally in this tab');
 
