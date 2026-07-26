@@ -12,7 +12,6 @@ import './styles/main.css';
 import { Viewer } from './viewer';
 import { emit, eventsAsText } from './eventlog';
 import { MATERIALS, estimateMaterial, findMaterial } from './estimate';
-import { SAMPLE_FILENAME, buildSampleStl } from './sample';
 import {
   type Check,
   closeModal,
@@ -133,14 +132,26 @@ function setupIntake(): void {
     if (file) void loadFile(file);
   });
 
-  el<HTMLButtonElement>('sample-btn').addEventListener('click', () => {
-    emit('file', 'info', 'Generating the sample model in-page (no download)');
-    const buffer = buildSampleStl();
-    startAnalysis(buffer, SAMPLE_FILENAME, buffer.byteLength);
-  });
+  el<HTMLButtonElement>('sample-btn').addEventListener('click', () => void loadSample());
 
   el<HTMLButtonElement>('btn-change').addEventListener('click', () => input.click());
   el<HTMLButtonElement>('btn-retry').addEventListener('click', () => input.click());
+}
+
+async function loadSample(): Promise<void> {
+  emit('file', 'info', 'Loading the bundled sample model');
+  try {
+    const res = await fetch('samples/demo.stl');
+    if (!res.ok) throw new Error(`sample fetch ${res.status}`);
+    const buffer = await res.arrayBuffer();
+    // Route through the exact same path a dropped file takes.
+    await loadFile(new File([buffer], 'demo.stl', { type: 'model/stl' }));
+  } catch {
+    showError(
+      'Could not load the sample',
+      'The bundled sample model failed to load. Check your connection and try again.',
+    );
+  }
 }
 
 async function loadFile(file: File): Promise<void> {

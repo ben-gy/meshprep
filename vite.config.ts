@@ -13,22 +13,39 @@ export default defineConfig({
       // An external registration script, so the CSP never needs 'unsafe-inline'
       // in script-src.
       injectRegister: 'script-defer',
-      includeAssets: ['favicon.svg', 'robots.txt'],
+      includeAssets: [
+        'favicon.svg',
+        'favicon-32.png',
+        'favicon-16.png',
+        'apple-touch-icon.png',
+        'robots.txt',
+      ],
       manifest: {
         name: 'Meshprep — 3D model inspector',
         short_name: 'Meshprep',
         description:
           'Check a 3D model before you print it — size, volume, holes and non-manifold edges — without uploading the file.',
+        id: '/',
+        start_url: '/',
+        scope: '/',
         theme_color: '#0c0e12',
         background_color: '#0c0e12',
         display: 'standalone',
-        start_url: '/',
-        icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        orientation: 'any',
+        categories: ['utilities', 'productivity', 'graphics'],
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+        ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // Big meshes are user data, never cached; the shell is small.
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Precache the app shell, icons and the demo sample. Big user meshes are
+        // never cached; the shell is small.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,stl}'],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },
     }),
